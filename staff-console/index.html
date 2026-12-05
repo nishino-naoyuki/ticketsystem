@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b162c">
+  <title>【運営専用】筑紫丘高等学校吹奏楽部定期演奏会 | 受付・名簿コンソール</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-area">
+        <span class="brand-note-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </span>
+        <div>
+          <p class="brand-kicker">STAFF ONLY CONSOLE — ROLE-SEPARATED E2EE</p>
+          <h1 class="brand-title" id="staffHeaderTitle">【運営専用】筑紫丘高等学校吹奏楽部定期演奏会</h1>
+        </div>
+      </div>
+
+      <span class="security-badge" id="headerSecurityBadge">未ログイン</span>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- =========================================================
+         STEP 1: 受付スタッフ ログイン（ユーザー名＋パスワードのみ・秘密鍵不要）
+         ========================================================= -->
+    <section id="loginGateSection" class="auth-gate-wrap" aria-label="受付スタッフログイン">
+      <div class="card auth-gate-card">
+        <div class="card-header-navy auth-gate-header">
+          <span class="auth-lock-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </span>
+          <span class="card-header-sub">STAFF RECEPTION LOGIN</span>
+          <h2 class="card-header-title">受付スタッフ ログイン</h2>
+        </div>
+
+        <form id="staffLoginForm" class="card-body">
+          <p class="form-lead">
+            当日QRコードの読み取り受付を行うスタッフは、<strong>ユーザー名とパスワードのみ</strong>でログインできます（秘密鍵ファイルは不要です）。<br>
+            ※ 個人名などの個人情報にアクセスする場合のみ、ログイン後に秘密鍵が必要です。
+          </p>
+
+          <div class="form-group">
+            <label for="loginUsernameInput" class="form-label">ユーザー名 <span class="req">*</span></label>
+            <input
+              type="text"
+              id="loginUsernameInput"
+              class="form-input"
+              placeholder="例: reception"
+              autocomplete="username"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="loginPasswordInput" class="form-label">パスワード <span class="req">*</span></label>
+            <div class="password-field-wrap">
+              <input
+                type="password"
+                id="loginPasswordInput"
+                class="form-input"
+                placeholder="パスワードを入力"
+                autocomplete="current-password"
+                required
+              >
+              <button type="button" class="toggle-pass-btn" data-target="loginPasswordInput" aria-label="パスワードを表示" aria-pressed="false">
+                <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <details class="login-gas-details" hidden>
+            <summary>Googleスプレッドシート接続先URLを設定（任意）</summary>
+            <div class="form-group" style="margin-top: 10px;">
+              <label for="loginGasUrlInput" class="form-label">運営専用 GAS ウェブアプリ URL</label>
+              <input
+                type="url"
+                id="loginGasUrlInput"
+                class="form-input"
+                placeholder="https://script.google.com/macros/s/.../exec"
+              >
+              <p class="field-hint">空欄のままログインするとローカル暗号化台帳（テスト用）で動作します。</p>
+            </div>
+          </details>
+
+          <p class="field-error" id="loginError" hidden></p>
+
+          <button type="submit" id="loginSubmitBtn" class="btn btn-navy-gold btn-block">
+            ログインして受付を開始する
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STEP 2: 受付＆名簿ダッシュボード
+         （通常は個人情報保護中・秘密鍵で復号したときだけ氏名表示）
+         ========================================================= -->
+    <section id="staffDashboardSection" hidden aria-label="当日受付・名簿管理">
+      <!-- ステータス ＆ 操作バー -->
+      <div class="sync-bar">
+        <div class="sync-status-info">
+          <span id="syncStatusDot" class="sync-dot"></span>
+          <span id="syncStatusText">ローカル暗号化台帳</span>
+        </div>
+        <div class="sync-actions">
+          <button type="button" id="openPiiModalBtn" class="btn btn-navy-gold btn-sm">
+            🔑 個人情報を復号（秘密鍵）
+          </button>
+          <button type="button" id="lockPiiBtn" class="btn btn-gold-outline btn-sm" hidden>
+            個人情報を再ロック
+          </button>
+          <button type="button" id="togglePrivacyMaskBtn" class="btn btn-subtle btn-sm" aria-pressed="false" hidden>
+            氏名マスク：OFF
+          </button>
+          <button type="button" id="openSiteOptionsBtn" class="btn btn-gold-outline btn-sm">
+            ⚙ サイト設定（オプション）
+          </button>
+          <button type="button" id="syncRefreshBtn" class="btn btn-subtle btn-sm">最新に更新</button>
+          <button type="button" id="openGasConfigBtn" class="btn btn-subtle btn-sm" hidden>スプレッドシート設定</button>
+          <button type="button" id="logoutBtn" class="btn btn-danger-outline btn-sm">ログアウト</button>
+        </div>
+      </div>
+
+      <!-- 個人情報保護中バナー（秘密鍵未復号時に表示） -->
+      <div id="piiLockedBanner" class="pii-locked-banner">
+        <div class="pii-locked-info">
+          <strong>🔒 個人情報保護モード（受付専用）</strong>
+          <span>QRコードでの入場受付・人数集計はそのまま行えます。氏名や電話下4桁の確認・名簿CSV出力が必要な場合のみ、責任者が「個人情報を復号（秘密鍵）」を実行してください。</span>
+        </div>
+        <button type="button" id="bannerUnlockPiiBtn" class="btn btn-gold-outline btn-sm">
+          秘密鍵で個人情報を開く
+        </button>
+      </div>
+
+      <!-- 個別累計KPIカード -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-gold">
+          <span class="kpi-label">総申込人数（累計）</span>
+          <p class="kpi-value"><span id="kpiTotal">0</span><small>名</small></p>
+          <span class="kpi-sub" id="kpiGroups">0組の申込</span>
+        </div>
+        <div class="kpi-card kpi-emerald">
+          <span class="kpi-label">実来場者数（入場済み）</span>
+          <p class="kpi-value"><span id="kpiCheckedIn">0</span><small>名</small></p>
+          <span class="kpi-sub">個別チェックイン累計</span>
+        </div>
+        <div class="kpi-card kpi-slate">
+          <span class="kpi-label">未入場（ご欠席含む）</span>
+          <p class="kpi-value"><span id="kpiRemaining">0</span><small>名</small></p>
+          <span class="kpi-sub">未受付の申込者数</span>
+        </div>
+        <div class="kpi-card kpi-navy">
+          <span class="kpi-label">実来場率</span>
+          <p class="kpi-value"><span id="kpiRate">0</span><small>%</small></p>
+          <div class="kpi-progress-track"><div class="kpi-progress-fill" id="kpiProgressFill" style="width: 0%;"></div></div>
+        </div>
+      </div>
+
+      <div class="staff-grid">
+        <!-- 左：個別QR受付スキャナー（秘密鍵なしでもフル動作！） -->
+        <div class="card scanner-card">
+          <div class="card-section-header">
+            <h2 class="section-heading">個別QR受付スキャナー</h2>
+            <span class="live-dot-badge" id="cameraStatusBadge">待機中</span>
+          </div>
+
+          <div class="scanner-body">
+            <!-- 読み取り結果フィードバック（カメラ枠のすぐ上に大きく表示） -->
+            <div id="scanResultBox" class="scan-result-box" role="status" aria-live="assertive" hidden>
+              <div class="scan-result-title" id="scanResultTitle"></div>
+              <div class="scan-result-detail" id="scanResultDetail"></div>
+            </div>
+
+            <div class="scanner-viewport">
+              <div id="qrReaderElement" class="qr-reader-el"></div>
+              <div id="scannerIdleOverlay" class="scanner-idle-overlay">
+                <p>カメラを起動するか、保存された個別QR画像を選択して1名ずつ受付できます</p>
+              </div>
+            </div>
+
+            <div class="scanner-controls">
+              <button type="button" id="toggleCameraBtn" class="btn btn-navy-gold">カメラを起動</button>
+              <label class="btn btn-classic-outline file-upload-btn">
+                <span>保存QR画像を読取</span>
+                <input type="file" id="qrFileInput" accept="image/*" hidden>
+              </label>
+            </div>
+
+            <form id="manualScanForm" class="manual-scan-form">
+              <input
+                type="text"
+                id="manualTicketIdInput"
+                class="form-input"
+                placeholder="個別チケットIDを入力（例: WB-058-...）"
+                aria-label="個別チケットIDを入力"
+              >
+              <button type="submit" class="btn btn-subtle">照合</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 右：来場者名簿（未復号時はID・ステータスのみ／復号時のみ実名表示） -->
+        <div class="card roster-card">
+          <div class="card-section-header">
+            <h2 class="section-heading" id="rosterSectionHeading">受付台帳（個人情報は暗号化保護中）</h2>
+            <div class="roster-tools">
+              <button type="button" id="exportCsvBtn" class="btn btn-gold-outline btn-sm" hidden>CSV出力</button>
+            </div>
+          </div>
+
+          <div class="roster-filter-bar">
+            <div class="roster-search-wrap">
+              <input type="search" id="rosterSearchInput" class="form-input" placeholder="チケットID（復号後は氏名・下4桁も可）で検索...">
+            </div>
+            <div class="roster-tabs" role="tablist">
+              <button type="button" class="roster-tab is-active" data-filter="all">有効すべて</button>
+              <button type="button" class="roster-tab" data-filter="used">入場済</button>
+              <button type="button" class="roster-tab" data-filter="unused">未入場</button>
+              <button type="button" class="roster-tab" data-filter="dup" id="dupFilterTab" hidden>重複候補</button>
+              <button type="button" class="roster-tab" data-filter="cancelled">無効</button>
+            </div>
+          </div>
+
+          <div class="roster-table-wrap">
+            <table class="roster-table">
+              <thead>
+                <tr>
+                  <th>来場者 / チケットID</th>
+                  <th>役割・区分</th>
+                  <th>ステータス</th>
+                  <th>入場時刻</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="rosterTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 個人情報復号 ＆ 鍵ペア作成モーダル（責任者用） -->
+  <div id="piiUnlockModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="piiModalTitle" hidden>
+    <div class="modal-card">
+      <div class="card-header-navy modal-header-row">
+        <div>
+          <span class="card-header-sub">PRIVATE KEY DECRYPTION</span>
+          <h2 id="piiModalTitle" class="card-header-title">個人情報の復号（責任者専用）</h2>
+        </div>
+        <button type="button" id="closePiiModalBtn" class="modal-close-btn" aria-label="閉じる">&times;</button>
+      </div>
+
+      <div class="auth-mode-tabs" role="tablist">
+        <button type="button" id="piiTabUnlock" class="auth-mode-tab is-active" role="tab" aria-selected="true">
+          秘密鍵で復号する
+        </button>
+        <button type="button" id="piiTabSetup" class="auth-mode-tab" role="tab" aria-selected="false">
+          初回セットアップ（鍵作成）
+        </button>
+      </div>
+
+      <!-- タブ1：秘密鍵ファイル＋パスフレーズで個人情報を復号 -->
+      <form id="unlockPiiForm" class="card-body">
+        <p class="form-lead">
+          名簿の氏名・電話番号下4桁を確認するには、責任者が保管する<strong>①秘密鍵ファイル</strong>と<strong>②パスフレーズ</strong>が必要です（復号データはこの端末のメモリ上のみ一時展開されます）。
+        </p>
+
+        <div class="form-group">
+          <label for="privateKeyFileInput" class="form-label">① 秘密鍵ファイル（.json） <span class="req">*</span></label>
+          <input type="file" id="privateKeyFileInput" class="form-input" accept=".json,application/json">
+          <p class="field-hint" id="loadedKeyHint"><code>souai58_staff_private_key.json</code> を選択してください。</p>
+        </div>
+
+        <div class="form-group">
+          <label for="unlockPassphraseInput" class="form-label">② 秘密鍵のパスフレーズ <span class="req">*</span></label>
+          <div class="password-field-wrap">
+            <input
+              type="password"
+              id="unlockPassphraseInput"
+              class="form-input"
+              placeholder="設定したパスフレーズを入力"
+              required
+            >
+            <button type="button" class="toggle-pass-btn" data-target="unlockPassphraseInput" aria-label="パスフレーズを表示" aria-pressed="false">
+              <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p class="field-error" id="unlockPiiError" hidden></p>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelPiiModalBtn" class="btn btn-subtle">キャンセル</button>
+          <button type="submit" id="unlockPiiSubmitBtn" class="btn btn-navy-gold">個人情報を復号して表示</button>
+        </div>
+      </form>
+
+      <!-- タブ2：初回セットアップ（RSA-2048 鍵ペア作成） -->
+      <form id="setupKeyForm" class="card-body" hidden>
+        <p class="form-lead">
+          演奏会専用の暗号化鍵ペア（<strong>RSA-OAEP 2048bit</strong>）を作成します。
+        </p>
+
+        <div class="form-group">
+          <label for="newPassphraseInput" class="form-label">秘密鍵を保護するパスフレーズ（8文字以上） <span class="req">*</span></label>
+          <input type="password" id="newPassphraseInput" class="form-input" placeholder="英数字を含む8文字以上" minlength="8" required>
+        </div>
+
+        <div class="form-group">
+          <label for="newPassphraseConfirmInput" class="form-label">パスフレーズ（確認用） <span class="req">*</span></label>
+          <input type="password" id="newPassphraseConfirmInput" class="form-input" placeholder="もう一度入力" minlength="8" required>
+        </div>
+
+        <p class="field-error" id="setupError" hidden></p>
+
+        <button type="submit" id="generateKeyBtn" class="btn btn-navy-gold btn-block">
+          暗号化鍵ペアを生成する
+        </button>
+
+        <div id="generatedKeyResult" class="generated-key-box" hidden>
+          <p class="generated-key-title">✓ 暗号化鍵ペアを作成しました</p>
+          <p class="generated-key-desc">
+            秘密鍵ファイルをダウンロード保管し、公開鍵を <code>visitor/app.js</code> に設定してください。
+          </p>
+          <div class="generated-key-actions">
+            <button type="button" id="downloadPrivateKeyBtn" class="btn btn-navy-gold btn-sm">秘密鍵(.json)を保存</button>
+            <button type="button" id="copyPublicKeyBtn" class="btn btn-gold-outline btn-sm">公開鍵(JWK)をコピー</button>
+          </div>
+          <button type="button" id="applyGeneratedKeyBtn" class="btn btn-classic-outline btn-block">
+            この鍵で今すぐ個人情報を復号する
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- サイト設定（オプション）モーダル：公演情報・色合い・ロゴをコード編集ゼロで変更 -->
+  <div id="siteOptionsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="siteOptionsTitle" hidden>
+    <div class="modal-card modal-card-options">
+      <div class="card-header-navy modal-header-row">
+        <div>
+          <span class="card-header-sub">SITE OPTIONS &amp; APPEARANCE</span>
+          <h2 id="siteOptionsTitle" class="card-header-title">⚙ サイト設定（オプション）</h2>
+        </div>
+        <button type="button" id="closeSiteOptionsBtn" class="modal-close-btn" aria-label="閉じる">&times;</button>
+      </div>
+
+      <form id="siteOptionsForm" class="card-body options-modal-body">
+        <!-- リアルタイムプレビュー -->
+        <div class="options-preview-card" id="optPreviewCard">
+          <div class="options-preview-bar" id="optPreviewBar">
+            <span class="options-preview-logo" id="optPreviewLogoWrap">
+              <svg id="optPreviewDefaultSvg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+              <img id="optPreviewLogoImg" alt="ロゴプレビュー" hidden>
+            </span>
+            <span id="optPreviewTitle" class="options-preview-title">第58回筑紫丘高等学校吹奏楽部定期演奏会　奏愛</span>
+          </div>
+          <div class="options-preview-body" id="optPreviewBody">
+            <span id="optPreviewMeta">令和9年5月3日（月・祝） 開場 17:00 ／ 開演 18:00　アクロス福岡シンフォニーホール</span>
+          </div>
+        </div>
+
+        <!-- テーマカラープリセット -->
+        <div class="form-group">
+          <span class="form-label">テーマカラー（プリセットから選ぶ）</span>
+          <div class="theme-presets" id="themePresets">
+            <button type="button" class="theme-preset-btn" data-primary="#0b162c" data-accent="#b89246" data-bg="#f3efe6">ネイビー×金</button>
+            <button type="button" class="theme-preset-btn" data-primary="#3b101d" data-accent="#c8a252" data-bg="#f7f1ee">ボルドー×金</button>
+            <button type="button" class="theme-preset-btn" data-primary="#102b21" data-accent="#c29e53" data-bg="#f1f4f0">深緑×金</button>
+            <button type="button" class="theme-preset-btn" data-primary="#123254" data-accent="#8da6bf" data-bg="#f0f4f8">ロイヤル青×銀</button>
+            <button type="button" class="theme-preset-btn" data-primary="#1c1c20" data-accent="#c9ab6c" data-bg="#f4f3ef">黒×シャンパン</button>
+          </div>
+        </div>
+
+        <div class="options-color-grid">
+          <div class="form-group">
+            <label for="optThemePrimary" class="form-label">メイン色</label>
+            <input type="color" id="optThemePrimary" class="color-picker-input" value="#0b162c">
+          </div>
+          <div class="form-group">
+            <label for="optThemeAccent" class="form-label">アクセント色</label>
+            <input type="color" id="optThemeAccent" class="color-picker-input" value="#b89246">
+          </div>
+          <div class="form-group">
+            <label for="optThemeBg" class="form-label">背景色</label>
+            <input type="color" id="optThemeBg" class="color-picker-input" value="#f3efe6">
+          </div>
+        </div>
+
+        <!-- ロゴ画像設定 -->
+        <div class="form-group">
+          <label for="optLogoFileInput" class="form-label">部活ロゴ・演奏会マーク画像（任意）</label>
+          <div class="logo-upload-row">
+            <input type="file" id="optLogoFileInput" class="form-input" accept="image/png,image/jpeg,image/webp">
+            <button type="button" id="optClearLogoBtn" class="btn btn-subtle btn-sm">初期アイコンに戻す</button>
+          </div>
+          <p class="field-hint">※ 選択した画像は自動で軽量サイズ（140×140px）に縮小され、お客さん用サイトのヘッダーと上部に表示されます。</p>
+        </div>
+
+        <!-- 公演情報設定 -->
+        <div class="form-group">
+          <label for="optConcertTitle" class="form-label">公演名</label>
+          <input type="text" id="optConcertTitle" class="form-input" maxlength="100" required>
+        </div>
+
+        <div class="options-two-col">
+          <div class="form-group">
+            <label for="optSubtitleEn" class="form-label">英語サブタイトル</label>
+            <input type="text" id="optSubtitleEn" class="form-input" maxlength="100">
+          </div>
+          <div class="form-group">
+            <label for="optAcceptingStatus" class="form-label">申込受付ステータス</label>
+            <select id="optAcceptingStatus" class="form-input">
+              <option value="受付中">受付中（申込フォーム有効）</option>
+              <option value="停止中">停止中（申込を締め切る）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="options-two-col">
+          <div class="form-group">
+            <label for="optEditionNumber" class="form-label">回数（数字・チケットID用）</label>
+            <input type="text" id="optEditionNumber" class="form-input" maxlength="5" placeholder="例: 58">
+          </div>
+          <div class="form-group">
+            <label for="optSealText" class="form-label">印章文字（2〜3文字）</label>
+            <input type="text" id="optSealText" class="form-input" maxlength="6" placeholder="例: 奏愛">
+          </div>
+        </div>
+
+        <div class="options-two-col">
+          <div class="form-group">
+            <label for="optConcertDate" class="form-label">開催日</label>
+            <input type="text" id="optConcertDate" class="form-input" maxlength="50">
+          </div>
+          <div class="form-group">
+            <label for="optConcertTime" class="form-label">開場・開演時間</label>
+            <input type="text" id="optConcertTime" class="form-input" maxlength="50">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="optConcertVenue" class="form-label">会場名</label>
+          <input type="text" id="optConcertVenue" class="form-input" maxlength="80">
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelSiteOptionsBtn" class="btn btn-subtle">キャンセル</button>
+          <button type="submit" id="saveSiteOptionsBtn" class="btn btn-navy-gold">この設定を保存してサイトへ反映</button>
+        </div>
+
+        <!-- 年間メンテナンス（Googleアカウントへのログイン不要） -->
+        <div class="options-maintenance-section">
+          <h3 class="options-maintenance-title">年間メンテナンス（Googleスプレッドシートを開かずに完結）</h3>
+
+          <!-- ① 受付スタッフ用パスワード変更 -->
+          <div class="maintenance-box">
+            <p class="maintenance-box-title">🔑 受付スタッフ用パスワードを変更する</p>
+            <p class="field-hint">毎年、新年度の引き継ぎ時にここから新しいパスワードへ変更できます（6文字以上）。</p>
+            <div class="options-two-col">
+              <div class="form-group">
+                <label for="optNewStaffPassInput" class="form-label">新しいパスワード</label>
+                <div class="password-field-wrap">
+                  <input type="password" id="optNewStaffPassInput" class="form-input" placeholder="6文字以上" minlength="6" maxlength="64" autocomplete="new-password">
+                  <button type="button" class="toggle-pass-btn" data-target="optNewStaffPassInput" aria-label="パスワードを表示" aria-pressed="false">
+                    <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                      <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="optNewStaffPassConfirmInput" class="form-label">新しいパスワード（確認用）</label>
+                <input type="password" id="optNewStaffPassConfirmInput" class="form-input" placeholder="もう一度入力" minlength="6" maxlength="64" autocomplete="new-password">
+              </div>
+            </div>
+            <p class="field-error" id="optChangePassError" hidden></p>
+            <div class="maintenance-box-actions">
+              <button type="button" id="optChangePassBtn" class="btn btn-gold-outline btn-sm">パスワードを変更する</button>
+            </div>
+          </div>
+
+          <!-- ② 終演後：申込データの全削除 -->
+          <div class="maintenance-box is-danger">
+            <p class="maintenance-box-title">🗑 終演後：申込データをすべて削除（次年度リセット）</p>
+            <p class="field-hint">
+              演奏会終了後、スプレッドシート上の申込データ（現在 <strong id="optCurrentRecordCount">0</strong> 件）を一括削除します。<strong>削除すると元に戻せません。</strong><br>
+              実行するには下の欄に <code>削除</code> と入力してボタンを押してください。
+            </p>
+            <div class="danger-confirm-row">
+              <input type="text" id="optDeleteConfirmInput" class="form-input" placeholder="確認のため「削除」と入力" autocomplete="off">
+              <button type="button" id="optClearAllDataBtn" class="btn btn-danger-outline btn-sm" disabled>申込データを全削除</button>
+            </div>
+            <p class="field-error" id="optClearDataError" hidden></p>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Googleスプレッドシート接続先設定モーダル -->
+  <div id="gasConfigModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gasModalTitle" hidden>
+    <div class="modal-card">
+      <div class="card-header-navy modal-header-row">
+        <div>
+          <span class="card-header-sub">GOOGLE SHEETS CONNECTION</span>
+          <h2 id="gasModalTitle" class="card-header-title">スプレッドシート接続先設定</h2>
+        </div>
+        <button type="button" id="closeGasModalBtn" class="modal-close-btn" aria-label="閉じる">&times;</button>
+      </div>
+      <form id="gasConfigForm" class="card-body">
+        <p class="form-lead">
+          <code>gas/StaffReception.gs</code> をデプロイした運営専用ウェブアプリ URL を入力してください（認証にはログイン中のユーザー名・パスワードが使用されます）。
+        </p>
+        <div class="form-group">
+          <label for="staffGasUrlInput" class="form-label">運営専用 GAS ウェブアプリ URL</label>
+          <input type="url" id="staffGasUrlInput" class="form-input" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancelGasModalBtn" class="btn btn-subtle">キャンセル</button>
+          <button type="submit" class="btn btn-navy-gold">接続して同期</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

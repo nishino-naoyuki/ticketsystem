@@ -1,0 +1,14 @@
+# 機密ファイル・個人情報CSVは絶対にコミットしない
+*private_key*.json
+*.csv
+.env
+.env.*
+
+# Netlify ローカル設定
+.netlify/
+
+# OS・エディタ一時ファイル
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

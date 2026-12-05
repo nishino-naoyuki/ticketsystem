@@ -1,0 +1,1568 @@
+/* =========================================================
+   第32回 定期演奏会 吹奏楽部チケット管理システム
+   テーマ: 厳かなクラシックコンサート（格調高いネイビー＆アンティークゴールド）
+          × 清らかな高校生の品格
+   ========================================================= */
+
+:root {
+  /* 厳かなクラシックパレット */
+  --navy-deep: #0b162c;
+  --navy-main: #132544;
+  --navy-soft: #1d355e;
+  --gold-main: #b89246;
+  --gold-light: #dbc07c;
+  --gold-dark: #8c6c2b;
+  --gold-pale: #f8f3e6;
+
+  /* 落ち着いた清涼アクセント */
+  --royal-blue: #295985;
+  --royal-soft: #ecf3f9;
+  --emerald-main: #23744d;
+  --emerald-soft: #e8f4ee;
+  --crimson-main: #a83c32;
+  --crimson-soft: #fbeee9;
+
+  /* 上質な紙面ベース */
+  --bg-page: #f3efe6;
+  --surface: #fdfbf7;
+  --surface-alt: #f7f3ea;
+  --ink-primary: #172030;
+  --ink-secondary: #515d70;
+  --ink-muted: #7f8999;
+  --border-color: #dfd7c7;
+  --border-gold: rgba(184, 146, 70, 0.55);
+
+  --font-sans: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  --font-serif-jp: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-serif-en: "Cormorant Garamond", Georgia, serif;
+
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-card: 0 10px 28px rgba(11, 22, 44, 0.08);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--ink-primary);
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(184, 146, 70, 0.11), transparent 38%),
+    radial-gradient(circle at 85% 20%, rgba(41, 89, 133, 0.07), transparent 38%),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 15px,
+      rgba(19, 37, 68, 0.024) 15px,
+      rgba(19, 37, 68, 0.024) 16px
+    );
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  background: var(--gold-pale);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--navy-main);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- トップバー ---------- */
+.top-bar {
+  background: linear-gradient(135deg, #081123 0%, var(--navy-deep) 55%, var(--navy-main) 100%);
+  border-bottom: 2px solid var(--gold-main);
+  box-shadow: 0 4px 18px rgba(8, 17, 35, 0.25);
+  color: #fdfbf7;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.top-bar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 13px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand-area {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.brand-note-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-main);
+  background: rgba(184, 146, 70, 0.12);
+  color: var(--gold-light);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-kicker {
+  margin: 0;
+  font-family: var(--font-serif-en);
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  color: var(--gold-light);
+}
+
+.brand-title {
+  margin: 1px 0 0;
+  font-family: var(--font-serif-jp);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fdfbf7;
+}
+
+.mode-switcher {
+  display: inline-flex;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(219, 192, 124, 0.35);
+  border-radius: 999px;
+  gap: 4px;
+}
+
+.mode-tab {
+  border: none;
+  background: transparent;
+  color: rgba(253, 251, 247, 0.76);
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-size: 0.81rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  transition: all 0.18s ease;
+}
+
+.mode-tab:hover {
+  color: #ffffff;
+}
+
+.mode-tab.is-active {
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-main) 100%);
+  color: var(--navy-deep);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- メインコンテナ ---------- */
+.main-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+/* ---------- ボタン ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: transform 0.12s ease, background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.77rem;
+  border-radius: 6px;
+}
+
+.btn-navy-gold {
+  background: linear-gradient(135deg, var(--navy-main) 0%, var(--navy-deep) 100%);
+  border: 1px solid var(--gold-main);
+  color: #fdfbf7;
+  box-shadow: 0 6px 16px rgba(11, 22, 44, 0.22);
+}
+
+.btn-navy-gold:hover {
+  background: linear-gradient(135deg, var(--navy-soft) 0%, var(--navy-main) 100%);
+}
+
+.btn-classic-outline {
+  background: var(--royal-soft);
+  border: 1px solid rgba(41, 89, 133, 0.45);
+  color: var(--royal-blue);
+}
+
+.btn-classic-outline:hover {
+  background: #dfecf7;
+  border-color: var(--royal-blue);
+}
+
+.btn-gold-outline {
+  background: var(--gold-pale);
+  border: 1px solid var(--gold-main);
+  color: var(--gold-dark);
+}
+
+.btn-gold-outline:hover {
+  background: #f1e6cc;
+}
+
+.btn-subtle {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-color);
+  color: var(--ink-secondary);
+}
+
+.btn-subtle:hover {
+  background: #ede6d8;
+  color: var(--ink-primary);
+}
+
+.btn-danger-outline {
+  background: var(--crimson-soft);
+  border: 1px solid rgba(168, 60, 50, 0.45);
+  color: var(--crimson-main);
+}
+
+.btn-danger-outline:hover {
+  background: #f6dfd9;
+  border-color: var(--crimson-main);
+}
+
+.privacy-notice {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--surface-alt);
+  border-left: 3px solid var(--gold-main);
+  border-radius: 4px;
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+}
+
+/* ---------- 運営スタッフ パスコード認証ゲート ---------- */
+.auth-gate-wrap {
+  max-width: 460px;
+  margin: 28px auto 40px;
+}
+
+.auth-gate-card {
+  border-color: var(--border-gold);
+}
+
+.auth-gate-header {
+  text-align: center;
+  padding: 24px 24px 20px;
+}
+
+.auth-lock-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  border: 1px solid var(--gold-main);
+  background: rgba(184, 146, 70, 0.14);
+  color: var(--gold-light);
+  display: grid;
+  place-items: center;
+}
+
+.auth-hint-note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  text-align: center;
+  line-height: 1.55;
+}
+
+/* =========================================================
+   VIEW 1: 来場者向け（厳かな演奏会フォーム ＆ 個別QRチケット）
+   ========================================================= */
+.concert-hero {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.concert-hero-en {
+  margin: 0 0 4px;
+  font-family: var(--font-serif-en);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  color: var(--gold-dark);
+}
+
+.concert-hero-title {
+  margin: 0;
+  font-family: var(--font-serif-jp);
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--navy-deep);
+  letter-spacing: 0.1em;
+}
+
+.concert-hero-rule {
+  width: 84px;
+  height: 2px;
+  margin: 12px auto 10px;
+  background: linear-gradient(90deg, transparent, var(--gold-main), transparent);
+}
+
+.concert-hero-meta {
+  margin: 0;
+  font-family: var(--font-serif-jp);
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+  letter-spacing: 0.05em;
+}
+
+.visitor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.card-header-navy {
+  padding: 18px 24px;
+  background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy-soft) 100%);
+  border-bottom: 2px solid var(--gold-main);
+  color: #fdfbf7;
+}
+
+.card-header-sub {
+  display: block;
+  font-family: var(--font-serif-en);
+  font-size: 0.74rem;
+  letter-spacing: 0.24em;
+  color: var(--gold-light);
+}
+
+.card-header-title {
+  margin: 2px 0 0;
+  font-family: var(--font-serif-jp);
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.card-body {
+  padding: 22px 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-lead {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--navy-main);
+  letter-spacing: 0.04em;
+}
+
+.req {
+  color: var(--crimson-main);
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px 13px;
+  background: #ffffff;
+  border: 1px solid #d2c8b6;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--gold-main);
+  box-shadow: 0 0 0 3px rgba(184, 146, 70, 0.2);
+}
+
+.form-input.is-invalid {
+  border-color: var(--crimson-main);
+  background: #fff9f8;
+}
+
+.field-error {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--crimson-main);
+  font-weight: 700;
+}
+
+.companions-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--gold-pale);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-dark);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.companions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.companion-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.remove-companion-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  color: var(--ink-muted);
+  font-size: 1.1rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.remove-companion-btn:hover {
+  background: var(--crimson-soft);
+  color: var(--crimson-main);
+  border-color: #e6bdb4;
+}
+
+/* 発行済み個別チケットカード */
+.ticket-preview-card {
+  min-height: 490px;
+  display: flex;
+  flex-direction: column;
+  border-color: var(--border-gold);
+}
+
+.ticket-placeholder {
+  flex: 1;
+  padding: 28px;
+  display: flex;
+}
+
+.placeholder-frame {
+  flex: 1;
+  padding: 36px 24px;
+  border: 1px dashed var(--border-gold);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--surface-alt);
+}
+
+.placeholder-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 1px solid var(--border-gold);
+  background: #ffffff;
+  color: var(--gold-dark);
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+}
+
+.placeholder-kicker {
+  margin: 0 0 4px;
+  font-family: var(--font-serif-en);
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  color: var(--gold-dark);
+}
+
+.placeholder-title {
+  margin: 0 0 8px;
+  font-family: var(--font-serif-jp);
+  font-size: 1.12rem;
+  color: var(--navy-deep);
+}
+
+.placeholder-text {
+  margin: 0;
+  font-size: 0.83rem;
+  max-width: 300px;
+  color: var(--ink-secondary);
+}
+
+.issued-ticket {
+  display: flex;
+  flex-direction: column;
+  animation: fadeUp 0.25s ease;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ticket-top-band {
+  padding: 18px 22px;
+  text-align: center;
+  background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy-soft) 100%);
+  border-bottom: 3px solid var(--gold-main);
+  color: #fdfbf7;
+}
+
+.ticket-band-en {
+  display: block;
+  font-family: var(--font-serif-en);
+  font-size: 0.75rem;
+  letter-spacing: 0.24em;
+  color: var(--gold-light);
+}
+
+.ticket-band-jp {
+  margin: 2px 0 0;
+  font-family: var(--font-serif-jp);
+  font-size: 1.18rem;
+  letter-spacing: 0.08em;
+}
+
+/* 複数名発行時の個別切替タブ */
+.person-tabs-wrap {
+  padding: 12px 20px;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border-color);
+  text-align: center;
+}
+
+.person-tabs-hint {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
+}
+
+.person-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.person-tab {
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  color: var(--ink-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: all 0.16s ease;
+}
+
+.person-tab:hover {
+  border-color: var(--gold-main);
+  color: var(--navy-deep);
+}
+
+.person-tab.is-active {
+  background: var(--navy-deep);
+  border-color: var(--gold-main);
+  color: var(--gold-light);
+}
+
+.ticket-inner {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ticket-ornament-box {
+  position: relative;
+  padding: 20px 18px 18px;
+  background: var(--gold-pale);
+  border: 1px solid var(--gold-main);
+  outline: 1px solid rgba(184, 146, 70, 0.28);
+  outline-offset: -5px;
+  text-align: center;
+}
+
+.orn-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--gold-dark);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.orn-tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.orn-tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+.orn-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+.orn-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+.ticket-holder-header {
+  margin-bottom: 14px;
+}
+
+.ticket-holder-role {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--navy-deep);
+  color: var(--gold-light);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.ticket-holder-name {
+  margin: 0;
+  font-family: var(--font-serif-jp);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--navy-deep);
+  letter-spacing: 0.08em;
+}
+
+.ticket-holder-name small {
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-left: 4px;
+  color: var(--ink-secondary);
+}
+
+.ticket-group-meta {
+  margin: 3px 0 0;
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+}
+
+.ticket-qr-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ticket-qr-wrap {
+  padding: 10px;
+  background: #ffffff;
+  border: 1px solid var(--border-gold);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(11, 22, 44, 0.08);
+}
+
+.ticket-qr-wrap canvas {
+  display: block;
+  width: 172px;
+  height: 172px;
+  image-rendering: pixelated;
+}
+
+.ticket-id-label {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  color: var(--navy-main);
+  letter-spacing: 0.06em;
+}
+
+.ticket-save-guide {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+  text-align: center;
+}
+
+.ticket-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- 本格コンサートチケット風レイアウト ---------- */
+.concert-ticket-wrapper {
+  padding: 18px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--surface-alt);
+}
+
+.concert-ticket {
+  position: relative;
+  background: var(--surface);
+  border: 1.5px solid var(--gold-main);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(11, 22, 44, 0.14);
+  overflow: hidden;
+}
+
+.ticket-main-body {
+  padding: 16px 16px 12px;
+  background: var(--surface);
+}
+
+.ticket-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: rgba(253, 251, 247, 0.85);
+  border: 1px solid rgba(184, 146, 70, 0.32);
+  border-radius: 6px;
+  text-align: left;
+}
+
+.ticket-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ticket-info-full {
+  grid-column: 1 / -1;
+}
+
+.ticket-info-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.ticket-info-val {
+  font-family: var(--font-serif-jp);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--navy-deep);
+}
+
+/* ゴールド公式印章 */
+.ticket-seal {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px double rgba(140, 108, 43, 0.55);
+  background: radial-gradient(circle, rgba(219, 192, 124, 0.24) 0%, rgba(184, 146, 70, 0.04) 72%);
+  display: grid;
+  place-items: center;
+  transform: rotate(12deg);
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.ticket-seal-inner {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px dashed rgba(140, 108, 43, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-dark);
+  line-height: 1.05;
+}
+
+.ticket-seal-inner span {
+  font-family: var(--font-serif-en);
+  font-size: 0.44rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.ticket-seal-inner strong {
+  font-family: var(--font-serif-jp);
+  font-size: 0.64rem;
+  font-weight: 700;
+}
+
+/* ミシン目＆左右切り欠きノッチ */
+.ticket-perforation {
+  position: relative;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+}
+
+.ticket-perf-line {
+  width: 100%;
+  border-top: 2px dashed #d4c4a3;
+  margin: 0 16px;
+}
+
+.ticket-notch {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  border: 1.5px solid var(--gold-main);
+  transform: translateY(-50%);
+}
+
+.ticket-notch-left {
+  left: -12px;
+}
+
+.ticket-notch-right {
+  right: -12px;
+}
+
+/* 下部スタブ（半券：ID＋QRコード） */
+.ticket-stub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px 18px;
+  background: var(--gold-pale);
+}
+
+.ticket-stub-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  min-width: 0;
+}
+
+.ticket-stub-kicker {
+  font-family: var(--font-serif-en);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--gold-dark);
+}
+
+.ticket-stub-note {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.ticket-stub .ticket-qr-wrap canvas {
+  width: 132px;
+  height: 132px;
+}
+
+@media (max-width: 560px) {
+  .ticket-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-stub {
+    flex-direction: column-reverse;
+    text-align: center;
+  }
+
+  .ticket-stub-meta {
+    text-align: center;
+    align-items: center;
+  }
+}
+
+/* =========================================================
+   VIEW 2: 運営・当日受付（連携バー・個別KPI・スキャナー・名簿）
+   ========================================================= */
+.sync-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  margin-bottom: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-md);
+}
+
+.sync-status-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--navy-main);
+}
+
+.sync-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold-main);
+}
+
+.sync-dot.is-connected {
+  background: var(--emerald-main);
+  box-shadow: 0 0 0 3px rgba(35, 116, 77, 0.2);
+}
+
+.sync-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-card);
+  border-top: 3px solid var(--border-color);
+}
+
+.kpi-gold { border-top-color: var(--gold-main); }
+.kpi-emerald { border-top-color: var(--emerald-main); }
+.kpi-slate { border-top-color: var(--royal-blue); }
+.kpi-navy { border-top-color: var(--navy-deep); }
+
+.kpi-label {
+  display: block;
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.kpi-value {
+  margin: 4px 0 2px;
+  font-family: var(--font-serif-jp);
+  font-size: 1.95rem;
+  font-weight: 700;
+  color: var(--navy-deep);
+  line-height: 1.15;
+}
+
+.kpi-value small {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  margin-left: 3px;
+  color: var(--ink-secondary);
+}
+
+.kpi-sub {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.kpi-progress-track {
+  margin-top: 8px;
+  height: 6px;
+  border-radius: 999px;
+  background: #e6e0d2;
+  overflow: hidden;
+}
+
+.kpi-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-main) 0%, var(--emerald-main) 100%);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.staff-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.35fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.card-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--surface-alt);
+}
+
+.section-heading {
+  margin: 0;
+  font-family: var(--font-serif-jp);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--navy-deep);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  letter-spacing: 0.04em;
+}
+
+.live-dot-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eae4d8;
+  color: var(--ink-secondary);
+}
+
+.live-dot-badge.is-live {
+  background: var(--emerald-soft);
+  color: var(--emerald-main);
+}
+
+/* スキャナー */
+.scanner-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scanner-viewport {
+  position: relative;
+  min-height: 220px;
+  border-radius: 10px;
+  background: var(--navy-deep);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--gold-main);
+}
+
+.qr-reader-el {
+  width: 100%;
+}
+
+.scanner-idle-overlay {
+  position: absolute;
+  inset: 0;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: rgba(253, 251, 247, 0.8);
+  font-size: 0.82rem;
+  pointer-events: none;
+}
+
+.scanner-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.file-upload-btn {
+  cursor: pointer;
+}
+
+.manual-scan-form {
+  display: flex;
+  gap: 8px;
+}
+
+.scan-result-box {
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1.5px solid transparent;
+  animation: fadeUp 0.18s ease;
+}
+
+.scan-result-box.is-success {
+  background: var(--emerald-soft);
+  border-color: var(--emerald-main);
+  color: #164f33;
+}
+
+.scan-result-box.is-duplicate {
+  background: var(--crimson-soft);
+  border-color: var(--crimson-main);
+  color: #7d2921;
+}
+
+.scan-result-box.is-error {
+  background: #fef2f2;
+  border-color: #b91c1c;
+  color: #991b1b;
+}
+
+.scan-result-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.scan-result-detail {
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* 来場者名簿 */
+.roster-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.roster-filter-bar {
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.roster-search-wrap {
+  flex: 1 1 220px;
+}
+
+.roster-tabs {
+  display: inline-flex;
+  padding: 3px;
+  background: #eae4d8;
+  border-radius: 999px;
+  gap: 2px;
+}
+
+.roster-tab {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.roster-tab.is-active {
+  background: var(--navy-deep);
+  color: var(--gold-light);
+}
+
+.roster-table-wrap {
+  overflow-x: auto;
+}
+
+.roster-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.roster-table th {
+  text-align: left;
+  padding: 11px 14px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.roster-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #ede7db;
+  vertical-align: middle;
+}
+
+.roster-table tr.is-just-checked {
+  background: var(--emerald-soft);
+}
+
+.roster-person-name {
+  font-family: var(--font-serif-jp);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--navy-deep);
+}
+
+.roster-ticket-id {
+  display: block;
+  margin-top: 2px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.roster-role-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--gold-pale);
+  color: var(--gold-dark);
+  border: 1px solid rgba(184, 146, 70, 0.35);
+}
+
+.roster-role-pill.is-rep {
+  background: var(--navy-deep);
+  color: var(--gold-light);
+  border-color: var(--navy-deep);
+}
+
+.roster-group-sub {
+  margin-top: 3px;
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-badge.is-used {
+  background: var(--emerald-soft);
+  color: var(--emerald-main);
+}
+
+.status-badge.is-unused {
+  background: #eae4d8;
+  color: var(--ink-secondary);
+}
+
+.roster-empty {
+  text-align: center;
+  padding: 32px 16px !important;
+  color: var(--ink-muted);
+}
+
+/* モーダル */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 17, 35, 0.58);
+  backdrop-filter: blur(2px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 120;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 520px;
+  background: var(--surface);
+  border: 1px solid var(--gold-main);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 48px rgba(8, 17, 35, 0.35);
+  overflow: hidden;
+}
+
+.modal-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(219, 192, 124, 0.4);
+  background: transparent;
+  color: var(--gold-light);
+  font-size: 1.3rem;
+  display: grid;
+  place-items: center;
+}
+
+.modal-close-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.form-note-small {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* スマホ向け画像保存プレビューモーダル */
+.ticket-img-modal-body {
+  max-height: 82vh;
+  overflow-y: auto;
+  gap: 14px;
+}
+
+.ticket-img-guide {
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.ticket-img-preview-wrap {
+  display: flex;
+  justify-content: center;
+  background: var(--surface-alt);
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+}
+
+.ticket-img-preview {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(11, 22, 44, 0.16);
+  -webkit-touch-callout: default;
+}
+
+.ticket-img-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* トースト */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--navy-deep);
+  border: 1px solid var(--gold-main);
+  color: #fdfbf7;
+  font-size: 0.84rem;
+  font-weight: 500;
+  box-shadow: 0 10px 26px rgba(8, 17, 35, 0.35);
+  z-index: 200;
+}
+
+/* ---------- レスポンシブ ---------- */
+@media (max-width: 920px) {
+  .visitor-grid,
+  .staff-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  /* iOS Safari の入力フォーカス自動ズーム防止 */
+  .form-input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  .btn-sm {
+    min-height: 36px;
+  }
+
+  .mode-switcher {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mode-tab {
+    padding: 9px 10px;
+    font-size: 0.78rem;
+    text-align: center;
+  }
+
+  .brand-title {
+    font-size: 0.96rem;
+    line-height: 1.35;
+  }
+
+  .brand-kicker {
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+  }
+
+  .sync-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sync-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .top-bar-inner {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .main-container {
+    padding: 18px 12px calc(48px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .concert-hero-title {
+    font-size: 1.24rem;
+    line-height: 1.45;
+  }
+
+  .concert-hero-meta {
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  .card-body {
+    padding: 18px 16px 20px;
+  }
+
+  .concert-ticket-wrapper {
+    padding: 14px 12px 16px;
+  }
+
+  .ticket-band-jp {
+    font-size: 0.98rem;
+    line-height: 1.4;
+  }
+
+  .ticket-seal {
+    width: 46px;
+    height: 46px;
+    right: 8px;
+    top: 8px;
+  }
+
+  .ticket-seal-inner {
+    width: 36px;
+    height: 36px;
+  }
+
+  .scanner-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .manual-scan-form {
+    flex-direction: column;
+  }
+
+  .roster-table th,
+  .roster-table td {
+    padding: 9px 10px;
+    font-size: 0.8rem;
+  }
+}

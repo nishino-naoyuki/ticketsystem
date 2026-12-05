@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b162c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>第58回筑紫丘高等学校吹奏楽部定期演奏会　奏愛 | デジタルチケット申込</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 来場者専用ヘッダー（運営画面へのリンク・機能は一切含まない） -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-area">
+        <span class="brand-note-icon" id="brandIconWrap" aria-hidden="true">
+          <svg id="brandDefaultSvg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+          <img id="brandLogoImg" class="brand-logo-img" alt="部活ロゴ" hidden>
+        </span>
+        <div>
+          <p class="brand-kicker" id="headerSubtitleEn">THE 58TH ANNUAL REGULAR CONCERT — SOUAI</p>
+          <h1 class="brand-title" id="headerConcertTitle">第58回筑紫丘高等学校吹奏楽部定期演奏会　奏愛</h1>
+        </div>
+      </div>
+
+      <span class="e2ee-pill" id="e2eeStatusPill" title="お名前は端末内で暗号化されてから送信されます">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span id="e2eeStatusText">暗号化保護（E2EE）</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <section class="view-section" aria-label="来場者チケット申込画面">
+      <div class="concert-hero">
+        <img id="heroLogoImg" class="hero-logo-img" alt="演奏会ロゴ" hidden>
+        <p class="concert-hero-en" id="heroSubtitleEn">THE 58TH ANNUAL REGULAR CONCERT — SOUAI</p>
+        <h2 class="concert-hero-title" id="heroConcertTitle">第58回筑紫丘高等学校吹奏楽部定期演奏会　奏愛</h2>
+        <div class="concert-hero-rule" aria-hidden="true"></div>
+        <p class="concert-hero-meta" id="heroConcertMeta">令和9年5月3日（月・祝） 開場 17:00 ／ 開演 18:00　アクロス福岡シンフォニーホール</p>
+      </div>
+
+      <div id="closedBanner" class="key-warning-banner" hidden>
+        <strong>現在、事前チケット申込の受付を停止しています。</strong>（スプレッドシートの「演奏会設定」で「受付中」に戻すと再開できます）
+      </div>
+
+      <div id="keyMissingBanner" class="key-warning-banner" hidden>
+        <strong>公開鍵が未設定です：</strong>運営専用サイトで暗号化鍵ペアを作成すると、この申込フォームで個人情報を自動暗号化して登録できるようになります。
+      </div>
+
+      <!-- この端末で発行済みのチケット再表示バナー（保存し忘れの再登録防止） -->
+      <div id="savedTicketsBanner" class="saved-tickets-banner" hidden>
+        <div class="saved-tickets-text">
+          <strong>この端末で発行済みのチケットがあります</strong>
+          <span id="savedTicketsSummary"></span>
+        </div>
+        <div class="saved-tickets-actions">
+          <button type="button" id="restoreSavedTicketsBtn" class="btn btn-navy-gold btn-sm">チケットを再表示する</button>
+          <button type="button" id="clearSavedTicketsBtn" class="btn btn-subtle btn-sm">履歴を消す</button>
+        </div>
+      </div>
+
+      <div class="visitor-grid">
+        <!-- 左：申込フォーム -->
+        <div class="card form-card" id="applicationCard">
+          <div class="card-header-navy">
+            <span class="card-header-sub">TICKET RESERVATION</span>
+            <h3 class="card-header-title">ご来場予約フォーム</h3>
+          </div>
+
+          <form id="applyForm" class="card-body" novalidate>
+            <p class="form-lead">
+              代表者と同伴者のお名前をご入力ください。<strong>お一人につき1枚の個別デジタルチケット（QRコード付き）</strong>を発行いたします。
+            </p>
+
+            <div class="form-group">
+              <label for="repNameInput" class="form-label">
+                代表者氏名 <span class="req">*</span>
+              </label>
+              <input
+                type="text"
+                id="repNameInput"
+                class="form-input"
+                placeholder="例: 山田 花子"
+                required
+                maxlength="40"
+              >
+              <p class="field-error" id="repNameError" hidden></p>
+            </div>
+
+            <div class="form-group">
+              <div class="companions-header">
+                <label class="form-label">同伴者氏名（複数名可）</label>
+                <span class="count-pill" id="liveCountBadge">計 1 名（個別券 1枚）</span>
+              </div>
+              <div id="companionsList" class="companions-list"></div>
+              <button type="button" id="addCompanionBtn" class="btn btn-classic-outline">
+                ＋ 同伴者を追加する
+              </button>
+            </div>
+
+            <div class="form-group">
+              <label for="phoneLast4Input" class="form-label">本人確認用：電話番号の下4桁 <span class="opt-label">任意</span></label>
+              <input
+                type="text"
+                id="phoneLast4Input"
+                class="form-input"
+                inputmode="numeric"
+                pattern="[0-9]{4}"
+                maxlength="4"
+                placeholder="例: 1234（同姓同名・QR忘れ時の確認用）"
+              >
+              <p class="field-hint">※ 電話番号全体ではなく下4桁のみです。お名前と同様に暗号化して保護されます。</p>
+            </div>
+
+            <div class="form-group">
+              <label for="relationSelect" class="form-label">ご来場区分</label>
+              <select id="relationSelect" class="form-input">
+                <option value="保護者・ご家族">保護者・ご家族</option>
+                <option value="在校生・ご友人">在校生・ご友人</option>
+                <option value="卒業生（OB・OG）">卒業生（OB・OG）</option>
+                <option value="一般のお客様" selected>一般のお客様</option>
+              </select>
+            </div>
+
+            <p class="privacy-notice">
+              【個人情報保護・ゼロ知識暗号化】ご入力いただいたお名前は、送信前にお使いの端末内で公開鍵暗号（RSA-OAEP + AES-256-GCM）により暗号化されます。サーバーには平文のお名前を一切保存せず、当日受付の運営専用端末でのみ復号いたします。QRコード内にもお名前は含まれません。
+            </p>
+
+            <div class="form-submit-area">
+              <button type="submit" id="applySubmitBtn" class="btn btn-navy-gold btn-block">
+                個別デジタルチケットを発行する
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 右：発行された個別デジタルチケット -->
+        <div class="card ticket-preview-card" id="issuedTicketCard">
+          <div id="ticketPlaceholder" class="ticket-placeholder">
+            <div class="placeholder-frame">
+              <div class="placeholder-icon" aria-hidden="true">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="3" height="3"></rect>
+                  <line x1="21" y1="14" x2="21" y2="21"></line>
+                  <line x1="14" y1="21" x2="18" y2="21"></line>
+                </svg>
+              </div>
+              <p class="placeholder-kicker">ADMISSION PASS</p>
+              <h3 class="placeholder-title">個別デジタルチケット発行エリア</h3>
+              <p class="placeholder-text">
+                お名前を入力して発行すると、お一人ずつのコンサートチケットとQRコードがここに表示されます。
+              </p>
+            </div>
+          </div>
+
+          <div id="issuedTicketContent" class="issued-ticket" hidden>
+            <div id="issuedPersonTabsWrap" class="person-tabs-wrap" hidden>
+              <p class="person-tabs-hint">お一人ずつ個別のデジタルチケットが発行されました（切替えて保存してください）</p>
+              <div id="issuedPersonTabs" class="person-tabs" role="tablist" aria-label="発行された個別チケット切替"></div>
+            </div>
+
+            <div class="concert-ticket-wrapper">
+              <article class="concert-ticket" aria-label="発行されたデジタル入場チケット">
+                <div class="ticket-top-band">
+                  <span class="ticket-band-en">OFFICIAL CONCERT TICKET — ADMIT ONE</span>
+                  <h3 class="ticket-band-jp" id="ticketConcertTitle">第58回筑紫丘高等学校吹奏楽部定期演奏会　奏愛</h3>
+                </div>
+
+                <div class="ticket-main-body">
+                  <div class="ticket-ornament-box">
+                    <span class="orn-corner orn-tl" aria-hidden="true"></span>
+                    <span class="orn-corner orn-tr" aria-hidden="true"></span>
+                    <span class="orn-corner orn-bl" aria-hidden="true"></span>
+                    <span class="orn-corner orn-br" aria-hidden="true"></span>
+
+                    <div class="ticket-holder-header">
+                      <span class="ticket-holder-role" id="activeTicketRole">代表者</span>
+                      <h4 class="ticket-holder-name">
+                        <span id="activeTicketName"></span>
+                        <small>様</small>
+                      </h4>
+                      <p class="ticket-group-meta" id="activeTicketGroupMeta"></p>
+                    </div>
+
+                    <div class="ticket-info-grid">
+                      <div class="ticket-info-item">
+                        <span class="ticket-info-label">開催日 / DATE</span>
+                        <span class="ticket-info-val" id="ticketDateVal">令和9年5月3日（月・祝）</span>
+                      </div>
+                      <div class="ticket-info-item">
+                        <span class="ticket-info-label">時間 / TIME</span>
+                        <span class="ticket-info-val" id="ticketTimeVal">開場 17:00 ／ 開演 18:00</span>
+                      </div>
+                      <div class="ticket-info-item ticket-info-full">
+                        <span class="ticket-info-label">会場 / VENUE</span>
+                        <span class="ticket-info-val" id="ticketVenueVal">アクロス福岡シンフォニーホール</span>
+                      </div>
+                      <div class="ticket-info-item">
+                        <span class="ticket-info-label">入場人数 / ADMIT</span>
+                        <span class="ticket-info-val">1名様（個別券）</span>
+                      </div>
+                      <div class="ticket-info-item">
+                        <span class="ticket-info-label">ご来場区分</span>
+                        <span class="ticket-info-val" id="activeTicketRelation">一般のお客様</span>
+                      </div>
+                    </div>
+
+                    <div class="ticket-seal" aria-hidden="true">
+                      <div class="ticket-seal-inner">
+                        <span id="ticketSealEdition">58TH</span>
+                        <strong id="ticketSealText">奏愛</strong>
+                        <span>PASS</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="ticket-perforation" aria-hidden="true">
+                  <span class="ticket-notch ticket-notch-left"></span>
+                  <span class="ticket-perf-line"></span>
+                  <span class="ticket-notch ticket-notch-right"></span>
+                </div>
+
+                <div class="ticket-stub">
+                  <div class="ticket-stub-meta">
+                    <span class="ticket-stub-kicker">RECEPTION STUB / 受付半券</span>
+                    <p class="ticket-id-label">TICKET ID<br><strong id="activeTicketId"></strong></p>
+                    <p class="ticket-stub-note">
+                      当日受付にてこちらのQRコードをご提示ください。<br>
+                      ※ お一人様1回限り有効（再入場不可）
+                    </p>
+                  </div>
+                  <div class="ticket-qr-frame">
+                    <div id="visitorQrCanvasWrap" class="ticket-qr-wrap" aria-label="個別入場用QRコード"></div>
+                  </div>
+                </div>
+              </article>
+
+              <div class="ticket-actions">
+                <button type="button" id="saveCurrentQrBtn" class="btn btn-navy-gold btn-block">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span id="saveCurrentQrLabel">この方のデジタルチケット画像を保存</span>
+                </button>
+                <button type="button" id="saveAllQrBtn" class="btn btn-gold-outline btn-block" hidden>
+                  全員分のチケット画像をまとめて保存
+                </button>
+                <button type="button" id="resetFormBtn" class="btn btn-subtle btn-block">
+                  新しく別の申込をする
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- スマホ向け：チケット画像長押し保存／共有プレビューモーダル -->
+  <div id="ticketImageModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ticketImageModalTitle" hidden>
+    <div class="modal-card">
+      <div class="card-header-navy modal-header-row">
+        <div>
+          <span class="card-header-sub">SAVE DIGITAL TICKET</span>
+          <h2 id="ticketImageModalTitle" class="card-header-title">チケット画像の保存</h2>
+        </div>
+        <button type="button" id="closeTicketImageModalBtn" class="modal-close-btn" aria-label="閉じる">&times;</button>
+      </div>
+      <div class="card-body ticket-img-modal-body">
+        <p class="form-lead ticket-img-guide">
+          スマホでは下の画像を<strong>長押し →「写真に保存」</strong>するか、下のボタンから写真フォルダやLINEへ保存できます。
+        </p>
+        <div class="ticket-img-preview-wrap">
+          <img id="ticketImagePreviewEl" class="ticket-img-preview" alt="保存用デジタルチケット画像">
+        </div>
+        <div class="ticket-img-modal-actions">
+          <button type="button" id="shareTicketImageBtn" class="btn btn-navy-gold btn-block" hidden>
+            写真に保存 / LINEで送る
+          </button>
+          <button type="button" id="directDownloadTicketBtn" class="btn btn-gold-outline btn-block">
+            画像ファイルをダウンロード
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
