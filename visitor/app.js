@@ -325,8 +325,8 @@
     const ready = Boolean(pubKey);
     const isClosed = concertConfig.acceptingStatus !== "受付中";
     els.keyMissingBanner.hidden = ready;
-    els.e2eeStatusPill.classList.toggle("is-unconfigured", !ready);
-    els.e2eeStatusText.textContent = ready ? "暗号化保護（E2EE有効）" : "公開鍵未設定";
+    if (els.e2eeStatusPill) els.e2eeStatusPill.classList.toggle("is-unconfigured", !ready);
+    if (els.e2eeStatusText) els.e2eeStatusText.textContent = ready ? "暗号化保護（E2EE有効）" : "公開鍵未設定";
     els.applySubmitBtn.disabled = !ready || isClosed;
     if (isClosed) {
       els.applySubmitBtn.textContent = "現在、申込受付を停止しています";
