@@ -273,6 +273,28 @@ button { cursor: pointer; }
 
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 10px 20px; border-radius: 999px; background: var(--navy-deep); border: 1px solid var(--gold-main); color: #fdfbf7; font-size: 0.84rem; z-index: 200; box-shadow: 0 10px 26px rgba(8, 17, 35, 0.35); }
 
+.btn.is-loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0.9;
+  cursor: wait;
+}
+.btn.is-loading::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2.2px solid currentColor;
+  border-top-color: transparent;
+  animation: btn-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes btn-spin {
+  to { transform: rotate(360deg); }
+}
+
 @media (max-width: 920px) {
   .visitor-grid { grid-template-columns: 1fr; }
 }

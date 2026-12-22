@@ -406,7 +406,9 @@
     els.repNameInput.classList.remove("is-invalid");
     els.repNameError.hidden = true;
     els.applySubmitBtn.disabled = true;
-    els.applySubmitBtn.textContent = "暗号化・発行中...";
+    els.applySubmitBtn.classList.add("is-loading");
+    els.applySubmitBtn.textContent = "チケットを発行中...（少々お待ちください）";
+    showToast("チケットを発行しています...");
 
     try {
       const groupCode = randomCode(6);
@@ -479,11 +481,12 @@
           els.issuedTicketCard.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       }
-      showToast(`お名前を暗号化して登録し、個別チケット（${displayBatch.length}枚）を発行しました。`);
+      showToast(`✓ 個別デジタルチケット（${displayBatch.length}枚）を発行しました！`);
     } catch (err) {
       showToast(`発行エラー: ${err.message}`);
     } finally {
       els.applySubmitBtn.disabled = false;
+      els.applySubmitBtn.classList.remove("is-loading");
       els.applySubmitBtn.textContent = "個別デジタルチケットを発行する";
     }
   }
