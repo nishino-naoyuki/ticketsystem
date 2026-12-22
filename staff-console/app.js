@@ -671,7 +671,15 @@
         btn.type = "button";
         btn.className = "btn btn-classic-outline btn-sm";
         btn.textContent = "個別受付";
-        btn.addEventListener("click", () => processCheckIn(p.ticketId));
+        btn.addEventListener("click", async () => {
+          if (state.isCheckingIn) return;
+          const restore = setRowActionLoading(tr, wrap, btn, "受付中...");
+          try {
+            await processCheckIn(p.ticketId);
+          } finally {
+            restore();
+          }
+        });
         wrap.appendChild(btn);
 
         if (piiUnlocked) {
@@ -679,7 +687,14 @@
           cancelBtn.type = "button";
           cancelBtn.className = "btn btn-danger-outline btn-sm";
           cancelBtn.textContent = "無効化";
-          cancelBtn.addEventListener("click", () => processCancelTicket(p.ticketId));
+          cancelBtn.addEventListener("click", async () => {
+            const restore = setRowActionLoading(tr, wrap, cancelBtn, "無効化中...");
+            try {
+              await processCancelTicket(p.ticketId);
+            } finally {
+              restore();
+            }
+          });
           wrap.appendChild(cancelBtn);
         }
         tdAct.appendChild(wrap);
@@ -842,9 +857,27 @@
     }
   }
 
+  function setRowActionLoading(tr, wrap, activeBtn, loadingText) {
+    const origText = activeBtn.textContent;
+    const btns = Array.from(wrap.querySelectorAll("button"));
+    btns.forEach((b) => { b.disabled = true; });
+    activeBtn.classList.add("is-loading");
+    activeBtn.textContent = loadingText;
+    tr.classList.add("is-processing-row");
+    return () => {
+      if (!document.body.contains(activeBtn)) return;
+      btns.forEach((b) => { b.disabled = false; });
+      activeBtn.classList.remove("is-loading");
+      activeBtn.textContent = origText;
+      tr.classList.remove("is-processing-row");
+    };
+  }
+
   async function processCancelTicket(ticketId) {
     if (!state.loggedIn || !state.privateCryptoKey) return;
     const upperId = String(ticketId || "").trim().toUpperCase();
+    playFeedbackSound("scan");
+    showToast(`チケット（${upperId}）を無効化しています...`);
 
     if (state.gasUrl) {
       try {
@@ -855,12 +888,15 @@
           password: state.password,
         });
         if (!data.ok) {
+          playFeedbackSound("error");
           showToast(data.error || "無効化に失敗しました。");
           return;
         }
+        playFeedbackSound("success");
         await loadLedger();
-        showToast(`チケット（${upperId}）を無効化し、集計から除外しました。`);
+        showToast(`✓ チケット（${upperId}）を無効化し、集計から除外しました。`);
       } catch (err) {
+        playFeedbackSound("error");
         showToast(`通信エラー: ${err.message}`);
       }
       return;
@@ -871,8 +907,9 @@
     if (!target || target.status === "used") return;
     target.status = "cancelled";
     localStorage.setItem(LOCAL_LEDGER_KEY, JSON.stringify(ledger));
+    playFeedbackSound("success");
     await loadLedger();
-    showToast(`チケット（${upperId}）を無効化し、集計から除外しました。`);
+    showToast(`✓ チケット（${upperId}）を無効化し、集計から除外しました。`);
   }
 
   function showScanResult(type, title, detail) {

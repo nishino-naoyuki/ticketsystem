@@ -248,6 +248,31 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 }
 .roster-row-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .roster-table tr.is-cancelled-row { opacity: 0.62; }
+.roster-table tr.is-processing-row {
+  background: #fdf6e3 !important;
+  transition: background 0.15s ease;
+}
+.btn.is-loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  opacity: 0.85;
+  cursor: wait;
+}
+.btn.is-loading::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: btn-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes btn-spin {
+  to { transform: rotate(360deg); }
+}
 .roster-empty { text-align: center; padding: 32px 16px !important; color: var(--ink-muted); }
 
 .modal-backdrop { position: fixed; inset: 0; background: rgba(8, 17, 35, 0.58); backdrop-filter: blur(2px); display: grid; place-items: center; padding: 16px; z-index: 120; }
