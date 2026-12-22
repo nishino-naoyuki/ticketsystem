@@ -279,9 +279,14 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 
 .theme-presets { display: flex; flex-wrap: wrap; gap: 6px; }
 .theme-preset-btn {
-  padding: 6px 11px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 11px; border-radius: 999px;
   border: 1px solid var(--border-color); background: #ffffff;
   font-size: 0.76rem; font-weight: 700; color: var(--navy-deep);
+}
+.theme-swatch {
+  width: 13px; height: 13px; border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.18); flex-shrink: 0;
 }
 .theme-preset-btn:hover { border-color: var(--gold-main); background: var(--gold-pale); }
 
